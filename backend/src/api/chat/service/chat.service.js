@@ -5,6 +5,8 @@ import { GoogleGenAI } from "@google/genai";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const geminiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
+
+//to get the latest conversation from the database
 export const getLatestConversation = async (limit = 5) => {
   const normalizedLimit = Number.parseInt(limit, 10); // Ensure limit is between 1 and 10
   const safeLimit =
@@ -17,6 +19,8 @@ export const getLatestConversation = async (limit = 5) => {
   return rows.reverse();
 };
 
+
+//to generate the response from the Gemini API
 const generateResponse = async ({ rowHistorys, question }) => {
   const formattedHistory = rowHistorys.map((row) => ({
     role: row.role === "assistant" ? "model" : "user",
@@ -27,6 +31,7 @@ const generateResponse = async ({ rowHistorys, question }) => {
     ],
   }));
 
+  // Add the new user question to the history
   const chat = geminiClient.chats.create({
     model: GEMINI_MODEL,
     config: {
@@ -43,6 +48,7 @@ const generateResponse = async ({ rowHistorys, question }) => {
   };
 };
 
+//to get a specific message by its ID from the database
 const getMessageById = async (messageId) => {
   const [rows] = await db.execute(
     "SELECT ID, role, content, token_count, created_at FROM conversations WHERE id = ? LIMIT 1",
@@ -58,6 +64,7 @@ const getMessageById = async (messageId) => {
   };
 };
 
+//to create a new conversation in the database and generate a response from the Gemini API
 const createSeviceConversation = async (question) => {
   try {
     if (!question.trim()) {
@@ -85,6 +92,8 @@ const createSeviceConversation = async (question) => {
       "INSERT INTO conversations (role, content, token_count) VALUES (?, ?, ?)",
       ["assistant", text, totalTokens],
     );
+
+    // Retrieve the newly created user and assistant conversations
     const userConversation = await getMessageById(result.insertId);
     const assistantConversation = await getMessageById(assistantResult.insertId);
     return {
