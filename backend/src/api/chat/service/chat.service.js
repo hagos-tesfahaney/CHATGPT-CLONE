@@ -8,7 +8,7 @@ const geminiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 //to get the latest conversation from the database
 export const getLatestConversation = async (limit = 5) => {
-  const normalizedLimit = Number.parseInt(limit, 10); // Ensure limit is between 1 and 10
+  const normalizedLimit = Number.parseInt(limit, 10); 
   const safeLimit =
     Number.isNaN(normalizedLimit) || normalizedLimit <= 0
       ? 20
@@ -36,7 +36,7 @@ const generateResponse = async ({ rowHistorys, question }) => {
     model: GEMINI_MODEL,
     config: {
       temperature: 0.7,
-      maxOutputTokens: 500,
+      maxOutputTokens: 1000,
       systemInstruction: `You are an expert Software Engineering and Technology Assistant. Your sole responsibility is to answer questions related to technology, computing, and software development.
 
 # 1. Allowed Topics
