@@ -9,7 +9,7 @@ import ChatInput from './components/ChatInput/ChatInput';
 
 import './App.css';
 
-const API_BASE_URL = 'http://localhost:3457/api';
+const API_BASE_URL = 'https://chatgpt-clone-api-iu0l.onrender.com/api';
 
 function App() {
   const [conversations, setConversations] = useState([]);
